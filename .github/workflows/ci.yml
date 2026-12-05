@@ -1,4 +1,9 @@
-name: ci
+name: apple-sign
+
+# Apple-hardware-only signing & packaging workflow (Homebrew + iOS XCFramework
+# + darwin Node-API prebuilds). All non-Apple ecosystems (deb, apk, rpm, pacman,
+# openbsd, winget/Scoop, android-lib, node-arm64, npm, docs, /bark/open) are
+# built and published locally via `bark publish --open` (see .ttypt-pkg.env).
 
 on:
   push:
@@ -7,13 +12,11 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    uses: tty-pt/ci/.github/workflows/all-in-one.yml@main
+  apple:
+    uses: tty-pt/ci/.github/workflows/macos-sign.yml@main
     with:
       name: libpitch
-      run_tests: true
-      deps: "libstele"
-      deps_winget_tty: "libstele"
-      publish_to: ${{ github.event_name == 'workflow_dispatch' && 'android-lib,ios-lib' || 'deb,apk,rpm,pacman,brew,openbsd,winget,android-lib,ios-lib' }}
-      publish_npm: ${{ github.event_name != 'workflow_dispatch' }}
+      formats: "brew,ios-lib"
+      deps_brew: "libstele"
+      deps_ios: "libstele"
     secrets: inherit
